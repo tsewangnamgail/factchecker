@@ -32,3 +32,4 @@ logs/
 .cache/
 *.sqlite3
 chroma_data/.env
+.env
