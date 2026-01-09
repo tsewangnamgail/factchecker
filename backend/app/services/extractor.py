@@ -2,21 +2,24 @@
 Text Extraction Service
 Handles extraction from news articles and YouTube videos
 """
+import logging
 import requests
 from bs4 import BeautifulSoup
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFound
 from typing import Optional, Dict
-from flask import current_app
 
-from app.models import Document
-from app.utils import (
+from app.models.schemas import Document
+from config import settings
+from app.utils.helpers import (
     is_youtube_url, 
     extract_youtube_video_id, 
     extract_domain,
     clean_text,
     format_source_name
 )
+
+logger = logging.getLogger(__name__)
 
 
 class TextExtractor:
@@ -25,13 +28,12 @@ class TextExtractor:
     def __init__(self):
         self.session = requests.Session()
         self.session.headers.update({
-            "User-Agent": current_app.config.get('USER_AGENT', 
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'),
+            "User-Agent": settings.USER_AGENT,
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.5",
         })
-        self.timeout = current_app.config.get('REQUEST_TIMEOUT', 30)
-        self.source_weights = current_app.config.get('SOURCE_WEIGHTS', {})
+        self.timeout = settings.REQUEST_TIMEOUT
+        self.source_weights = settings.SOURCE_WEIGHTS
     
     def extract(self, url: str) -> Optional[Document]:
         """Extract content from a URL (auto-detects type)."""
@@ -41,7 +43,7 @@ class TextExtractor:
             else:
                 return self._extract_article(url)
         except Exception as e:
-            current_app.logger.error(f"Extraction failed for {url}: {e}")
+            logger.error(f"Extraction failed for {url}: {e}")
             return None
     
     def _extract_youtube(self, url: str) -> Optional[Document]:
@@ -78,10 +80,10 @@ class TextExtractor:
             )
             
         except (TranscriptsDisabled, NoTranscriptFound) as e:
-            current_app.logger.warning(f"No transcript available: {url}")
+            logger.warning(f"No transcript available: {url}")
             return None
         except Exception as e:
-            current_app.logger.error(f"YouTube extraction failed: {e}")
+            logger.error(f"YouTube extraction failed: {e}")
             return None
     
     def _get_youtube_metadata(self, video_id: str) -> Dict[str, str]:
@@ -132,10 +134,10 @@ class TextExtractor:
             )
             
         except requests.RequestException as e:
-            current_app.logger.error(f"Request failed: {e}")
+            logger.error(f"Request failed: {e}")
             return None
         except Exception as e:
-            current_app.logger.error(f"Article extraction failed: {e}")
+            logger.error(f"Article extraction failed: {e}")
             return None
     
     def _extract_title(self, soup: BeautifulSoup) -> str:

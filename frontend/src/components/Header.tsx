@@ -13,26 +13,24 @@ const Header = ({ currentPage, onNavigate }: HeaderProps) => {
           onClick={() => onNavigate("home")}
           className="flex items-center gap-2 transition-opacity hover:opacity-80"
         >
-          <Shield className="h-7 w-7 text-primary" />
+          <img src="/logo.png" alt="FactChecker Logo" className="h-12 w-12 object-contain" />
           <span className="font-serif text-xl font-bold text-foreground">
-            NewsVerify
+            FactChecker
           </span>
         </button>
-        
+
         <nav className="flex items-center gap-6">
           <button
             onClick={() => onNavigate("home")}
-            className={`text-sm font-medium transition-colors hover:text-primary ${
-              currentPage === "home" ? "text-primary" : "text-muted-foreground"
-            }`}
+            className={`text-sm font-medium transition-colors hover:text-primary ${currentPage === "home" ? "text-primary" : "text-muted-foreground"
+              }`}
           >
             Home
           </button>
           <button
             onClick={() => onNavigate("about")}
-            className={`text-sm font-medium transition-colors hover:text-primary ${
-              currentPage === "about" ? "text-primary" : "text-muted-foreground"
-            }`}
+            className={`text-sm font-medium transition-colors hover:text-primary ${currentPage === "about" ? "text-primary" : "text-muted-foreground"
+              }`}
           >
             About
           </button>

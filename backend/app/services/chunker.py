@@ -4,17 +4,17 @@ Splits documents into overlapping chunks for embedding
 """
 import re
 from typing import List
-from flask import current_app
 
-from app.models import Document, Chunk
+from app.models.schemas import Document, Chunk
+from config import settings
 
 
 class TextChunker:
     """Handles text chunking for embedding."""
     
     def __init__(self, chunk_size: int = None, overlap: int = None):
-        self.chunk_size = chunk_size or current_app.config.get('CHUNK_SIZE', 1000)
-        self.overlap = overlap or current_app.config.get('CHUNK_OVERLAP', 200)
+        self.chunk_size = chunk_size or settings.CHUNK_SIZE
+        self.overlap = overlap or settings.CHUNK_OVERLAP
     
     def chunk_document(self, document: Document) -> List[Chunk]:
         """Split document into overlapping chunks."""

@@ -32,10 +32,10 @@ const AboutSection = () => {
     <section className="w-full animate-fade-in">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          About NewsVerify
+          About FactChecker
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-          NewsVerify is an AI-powered tool designed to help you navigate the
+          FactChecker is an AI-powered tool designed to help you navigate the
           complex landscape of modern news. By analyzing multiple sources
           simultaneously, we provide you with a balanced, fact-checked summary
           of any story.

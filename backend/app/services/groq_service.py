@@ -4,21 +4,25 @@ Handles all Groq API interactions for inference
 """
 import json
 import re
+import logging
 from typing import Dict, Any, List, Tuple
 from groq import Groq
-from flask import current_app
+
+from config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class GroqService:
     """Handles Groq API interactions."""
     
     def __init__(self, api_key: str = None):
-        api_key = api_key or current_app.config.get('GROQ_API_KEY')
+        api_key = api_key or settings.GROQ_API_KEY
         if not api_key:
             raise ValueError("Groq API key is required")
         
         self.client = Groq(api_key=api_key)
-        self.model = current_app.config.get('GROQ_MODEL', 'llama-3.1-70b-versatile')
+        self.model = settings.GROQ_MODEL
     
     def _call_llm(self, system_prompt: str, user_prompt: str, 
                   temperature: float = 0.1, max_tokens: int = 4096) -> str:
@@ -35,7 +39,7 @@ class GroqService:
             )
             return response.choices[0].message.content
         except Exception as e:
-            current_app.logger.error(f"Groq API error: {e}")
+            logger.error(f"Groq API error: {e}")
             raise
     
     def _parse_json(self, text: str) -> Dict[str, Any]:

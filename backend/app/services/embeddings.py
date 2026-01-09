@@ -3,9 +3,12 @@ Embedding Service
 Generates vector embeddings using SentenceTransformers
 """
 from typing import List
+import logging
 from sentence_transformers import SentenceTransformer
-from flask import current_app
 import threading
+from config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class EmbeddingService:
@@ -27,14 +30,14 @@ class EmbeddingService:
         if self._initialized:
             return
             
-        model_name = current_app.config.get('EMBEDDING_MODEL', 'all-MiniLM-L6-v2')
-        current_app.logger.info(f"Loading embedding model: {model_name}")
+        model_name = settings.EMBEDDING_MODEL
+        logger.info(f"Loading embedding model: {model_name}")
         
         self.model = SentenceTransformer(model_name)
         self.dimension = self.model.get_sentence_embedding_dimension()
         self._initialized = True
         
-        current_app.logger.info(f"Embedding model loaded. Dimension: {self.dimension}")
+        logger.info(f"Embedding model loaded. Dimension: {self.dimension}")
     
     def embed_text(self, text: str) -> List[float]:
         """Generate embedding for a single text."""

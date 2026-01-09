@@ -3,15 +3,18 @@ Fact-Check Pipeline Service
 Main orchestrator for the fact-checking workflow
 """
 import time
+import logging
 from typing import List, Tuple
-from flask import current_app
 
-from app.models import Document, FactCheckResult, SourceInfo
+from app.models.schemas import Document, FactCheckResult, SourceInfo
 from app.services.extractor import TextExtractor
 from app.services.chunker import TextChunker
 from app.services.vector_store import VectorStore
 from app.services.groq_service import GroqService
 from app.services.analyzer import FactCheckAnalyzer
+from config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class FactCheckPipeline:
@@ -28,7 +31,7 @@ class FactCheckPipeline:
     
     def initialize(self):
         """Initialize all pipeline components."""
-        current_app.logger.info("Initializing pipeline components...")
+        logger.info("Initializing pipeline components...")
         
         self.extractor = TextExtractor()
         self.chunker = TextChunker()
@@ -36,7 +39,7 @@ class FactCheckPipeline:
         self.groq_service = GroqService()
         self.analyzer = FactCheckAnalyzer(self.vector_store, self.groq_service)
         
-        current_app.logger.info("Pipeline initialized successfully")
+        logger.info("Pipeline initialized successfully")
     
     def process_urls(self, urls: List[str]) -> Tuple[FactCheckResult, List[SourceInfo]]:
         """Process URLs and perform fact-checking."""
@@ -46,7 +49,7 @@ class FactCheckPipeline:
         self.initialize()
         
         # Step 1: Extract content
-        current_app.logger.info(f"Extracting content from {len(urls)} URLs...")
+        logger.info(f"Extracting content from {len(urls)} URLs...")
         documents = []
         
         for url in urls:
@@ -80,22 +83,22 @@ class FactCheckPipeline:
         if not documents:
             raise ValueError("No content could be extracted from the provided URLs")
         
-        current_app.logger.info(f"Successfully extracted {len(documents)}/{len(urls)} sources")
+        logger.info(f"Successfully extracted {len(documents)}/{len(urls)} sources")
         
         # Step 2: Chunk documents
-        current_app.logger.info("Chunking documents...")
+        logger.info("Chunking documents...")
         all_chunks = self.chunker.chunk_documents(documents)
-        current_app.logger.info(f"Created {len(all_chunks)} chunks")
+        logger.info(f"Created {len(all_chunks)} chunks")
         
         # Step 3: Store in vector database
-        current_app.logger.info("Storing embeddings...")
+        logger.info("Storing embeddings...")
         self.vector_store.add_chunks(all_chunks)
         
         # Step 4: Add documents to analyzer
         self.analyzer.add_documents(documents)
         
         # Step 5: Perform analysis
-        current_app.logger.info("Performing analysis...")
+        logger.info("Performing analysis...")
         result = self.analyzer.analyze()
         
         # Add processing time

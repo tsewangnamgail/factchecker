@@ -5,11 +5,11 @@ Manages Chroma vector database operations
 from typing import List, Dict, Any
 import chromadb
 from chromadb.config import Settings
-from flask import current_app
 import uuid
 
-from app.models import Chunk
+from app.models.schemas import Chunk
 from app.services.embeddings import EmbeddingService
+from config import settings
 
 
 class VectorStore:
@@ -19,6 +19,7 @@ class VectorStore:
         self.embedding_service = EmbeddingService()
         self.session_id = session_id or str(uuid.uuid4())[:8]
         self.collection_name = f"fact_check_{self.session_id}"
+        self.top_k = settings.TOP_K_RESULTS
         
         # Initialize Chroma (ephemeral)
         self.client = chromadb.Client(Settings(
@@ -63,7 +64,7 @@ class VectorStore:
     def search(self, query: str, top_k: int = None) -> List[Dict[str, Any]]:
         """Search for relevant chunks."""
         if top_k is None:
-            top_k = current_app.config.get('TOP_K_RESULTS', 10)
+            top_k = self.top_k
         
         query_embedding = self.embedding_service.embed_text(query)
         
@@ -74,14 +75,15 @@ class VectorStore:
         )
         
         formatted = []
-        for i in range(len(results['ids'][0])):
-            formatted.append({
-                "id": results['ids'][0][i],
-                "text": results['documents'][0][i],
-                "metadata": results['metadatas'][0][i],
-                "distance": results['distances'][0][i],
-                "relevance_score": 1 - results['distances'][0][i]
-            })
+        if results['ids']:
+            for i in range(len(results['ids'][0])):
+                formatted.append({
+                    "id": results['ids'][0][i],
+                    "text": results['documents'][0][i],
+                    "metadata": results['metadatas'][0][i],
+                    "distance": results['distances'][0][i],
+                    "relevance_score": 1 - results['distances'][0][i]
+                })
         
         return formatted
     
@@ -90,12 +92,13 @@ class VectorStore:
         results = self.collection.get(include=["documents", "metadatas"])
         
         documents = []
-        for i in range(len(results['ids'])):
-            documents.append({
-                "id": results['ids'][i],
-                "text": results['documents'][i],
-                "metadata": results['metadatas'][i]
-            })
+        if results['ids']:
+            for i in range(len(results['ids'])):
+                documents.append({
+                    "id": results['ids'][i],
+                    "text": results['documents'][i],
+                    "metadata": results['metadatas'][i]
+                })
         return documents
     
     def count(self) -> int:

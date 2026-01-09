@@ -2,12 +2,14 @@
 Fact-Check Analyzer Service
 Main analysis engine for fact-checking
 """
+import logging
 from typing import List, Dict, Any
-from flask import current_app
 
-from app.models import Document, FactCheckResult
+from app.models.schemas import Document, FactCheckResult
 from app.services.groq_service import GroqService
 from app.services.vector_store import VectorStore
+
+logger = logging.getLogger(__name__)
 
 
 class FactCheckAnalyzer:
@@ -28,10 +30,10 @@ class FactCheckAnalyzer:
     
     def analyze(self) -> FactCheckResult:
         """Perform complete fact-checking analysis."""
-        current_app.logger.info("Starting fact-check analysis...")
+        logger.info("Starting fact-check analysis...")
         
         # Step 1: Extract facts, opinions, speculations
-        current_app.logger.info("Step 1: Extracting facts and opinions...")
+        logger.info("Step 1: Extracting facts and opinions...")
         facts_by_source = {}
         all_opinions = []
         
@@ -50,7 +52,7 @@ class FactCheckAnalyzer:
                 all_opinions.append(f"{doc.source_name} (speculation): {spec}")
         
         # Step 2: Detect bias
-        current_app.logger.info("Step 2: Analyzing source bias...")
+        logger.info("Step 2: Analyzing source bias...")
         bias_warnings = []
         
         for doc in self.documents:
@@ -63,15 +65,15 @@ class FactCheckAnalyzer:
                 bias_warnings.append(f"{doc.source_name}: {direction} (score: {score}/100)")
         
         # Step 3: Identify conflicts
-        current_app.logger.info("Step 3: Identifying conflicts...")
+        logger.info("Step 3: Identifying conflicts...")
         conflicts = self.groq.identify_conflicts(facts_by_source)
         
         # Step 4: Verify facts
-        current_app.logger.info("Step 4: Verifying facts...")
+        logger.info("Step 4: Verifying facts...")
         verified_facts = self._verify_facts(facts_by_source)
         
         # Step 5: Generate summary
-        current_app.logger.info("Step 5: Generating summary...")
+        logger.info("Step 5: Generating summary...")
         sources_info = [
             {"source_name": doc.source_name, "source_type": doc.source_type}
             for doc in self.documents
@@ -79,7 +81,7 @@ class FactCheckAnalyzer:
         summary = self.groq.generate_summary(verified_facts, sources_info)
         
         # Step 6: Calculate confidence
-        current_app.logger.info("Step 6: Calculating confidence...")
+        logger.info("Step 6: Calculating confidence...")
         analysis_data = {
             "num_sources": len(self.documents),
             "num_verified_facts": len(verified_facts),
@@ -97,7 +99,7 @@ class FactCheckAnalyzer:
         # Compile sources
         sources_used = [f"{doc.source_name} - {doc.url}" for doc in self.documents]
         
-        current_app.logger.info("Analysis complete!")
+        logger.info("Analysis complete!")
         
         return FactCheckResult(
             summary=summary,

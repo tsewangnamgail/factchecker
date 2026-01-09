@@ -3,17 +3,7 @@ import { Button } from "@/components/ui/button";
 import ResultCard from "./ResultCard";
 import ConfidenceScore from "./ConfidenceScore";
 import SourcesList from "./SourcesList";
-
-export interface AnalysisResult {
-  summary: string;
-  verifiedFacts: string[];
-  conflictsDetected: string[];
-  opinionsDetected: string[];
-  biasWarnings: string[];
-  confidenceScore: number;
-  confidenceExplanation: string;
-  sources: { name: string; url: string }[];
-}
+import type { AnalysisResult } from "@/types/analysis";
 
 interface ResultsSectionProps {
   result: AnalysisResult;
